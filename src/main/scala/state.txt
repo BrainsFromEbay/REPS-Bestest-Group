@@ -1,0 +1,3 @@
+SL01,Solar,Operational,0.5
+WT01,Wind,Operational,0.5
+HP01,Hydro,Operational,0.5
