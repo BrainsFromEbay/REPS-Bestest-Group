@@ -24,9 +24,8 @@ object Simulator {
   }
 
   case class SourceState(id: String, sourceType: SourceType, condition: Condition, control: Double)
-  private var latest: List[Reading] = List.empty
 
-  def getReadings(): List[Reading] = latest
+  def getReadings(): List[Reading] = IO.load()
 
   def loadState(): List[SourceState] = {
     val file = new File(StateFile)
@@ -54,7 +53,8 @@ object Simulator {
     var simTime = LocalDateTime.now().withNano(0)
     while (true) {
       val state = loadState()
-      latest = state.map(s => stateToReading(s, simTime))
+      val latest = state.map(s => stateToReading(s, simTime))
+      IO.save(latest)
       simTime = simTime.plusHours(1)
       Thread.sleep(TickMillis)
     }
