@@ -5,38 +5,10 @@ import scala.io.StdIn
   val simThread = new Thread(() => Simulator.run())
   simThread.setDaemon(true)
   simThread.start() // start simulator, produces reading each second
+  IO.start()
 
   println("App running.\n")
   menuLoop()
-}
-
-def viewData(): Unit = {
-  val readings = IO.load()
-
-  if (readings.isEmpty)
-    println("No readings fround.")
-  else
-    readings.foreach(println)
-}
-
-def analyzeData(): Unit = {
-  val readings = IO.load()
-
-  println("Mean: " + Analysis.mean(readings))
-  println("Median: " + Analysis.median(readings))
-  println("Mode: " + Analysis.mode(readings))
-  println("Range: " + Analysis.range(readings))
-  println("Midrange: " + Analysis.midrange(readings))
-}
-
-def showAlerts(): Unit = {
-  val readings = IO.load()
-  val alerts = Alerts.checkAlerts(readings)
-
-  if (alerts.isEmpty)
-    println("No alerts.")
-  else
-    alerts.foreach(println)
 }
 
 def menuLoop(): Unit = {
@@ -44,7 +16,9 @@ def menuLoop(): Unit = {
   println("2. View data")
   println("3. Analyze data")
   println("4. Show alerts")
-  println("5. Quit")
+  println("5. Start recording")
+  println("6. Stop recording")
+  println("0. Quit")
   print("> ")
   val choice = StdIn.readLine()
 
@@ -53,15 +27,23 @@ def menuLoop(): Unit = {
       Menu.controlMenu()
       menuLoop()
     case "2" =>
-      viewData()
+      Menu.viewData()
       menuLoop()
     case "3" =>
-      analyzeData()
+      Menu.analyzeData()
       menuLoop()
     case "4" =>
-      showAlerts()
+      Menu.showAlerts()
       menuLoop()
-    case "5" => println("Exit.") // exits
+    case "5" =>
+      IO.startRecording()
+      println("Recording started.")
+      menuLoop()
+    case "6" =>
+      IO.stopRecording()
+      println("Recording stopped.")
+      menuLoop()
+    case "0" => println("Exit.") // exits
     case _   => println("Unknown command"); menuLoop()
   }
 }

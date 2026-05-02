@@ -1,6 +1,7 @@
 import java.io.{File, PrintWriter}
 import java.time.LocalDateTime
 import scala.io.Source
+import scala.util.Random
 
 object Simulator {
 
@@ -25,7 +26,10 @@ object Simulator {
 
   case class SourceState(id: String, sourceType: SourceType, condition: Condition, control: Double)
 
-  def getReadings(): List[Reading] = IO.load()
+  // The most recent tick readings. Overwritten every tick
+  private var latest: List[Reading] = List.empty
+
+  def getReadings(): List[Reading] = latest
 
   def loadState(): List[SourceState] = {
     val file = new File(StateFile)
@@ -43,18 +47,47 @@ object Simulator {
     }
   }
 
-  def computeOutput(s: SourceState): Double = 100 * (s.control + 0.1)
+  def computeOutput(s: SourceState, hour: Int): Double = {
+    // base capacity
+    val capacity = s.sourceType match {
+      case SourceType.Solar => 100.0
+      case SourceType.Wind  => 80.0
+      case SourceType.Hydro => 120.0
+    }
+
+    val controlEfficiency = s.sourceType match {
+      case SourceType.Solar =>
+        val sunPosition = math.max(0, math.sin(math.Pi * (hour - 6) / 12))
+        val angleMatch = 1.0 - math.abs(s.control - sunPosition)
+        sunPosition * angleMatch  // no sun at night, no output
+      case SourceType.Wind =>
+        s.control
+      case SourceType.Hydro =>
+        s.control
+    }
+
+    // condition factor
+    val conditionFactor = s.condition match {
+      case Condition.Operational => 1.0
+      case Condition.Degraded    => 0.5
+      case Condition.Broken      => 0.0
+    }
+
+    // random variance
+    val variance = 0.95 + Random.between(0.0, 0.10)
+
+    capacity * controlEfficiency * conditionFactor * variance
+  }
 
   def stateToReading(s: SourceState, timestamp: LocalDateTime): Reading = {
-    Reading(s.id, s.sourceType, timestamp, s.condition, computeOutput(s))
+    Reading(s.id, s.sourceType, timestamp, s.condition, computeOutput(s, timestamp.getHour))
   }
 
   def run(): Unit = {
     var simTime = LocalDateTime.now().withNano(0)
     while (true) {
       val state = loadState()
-      val latest = state.map(s => stateToReading(s, simTime))
-      IO.save(latest)
+      latest = state.map(s => stateToReading(s, simTime))
       simTime = simTime.plusHours(1)
       Thread.sleep(TickMillis)
     }
