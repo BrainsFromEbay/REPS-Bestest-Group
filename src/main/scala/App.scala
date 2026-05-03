@@ -7,7 +7,8 @@
  * Modina Priya
  *
  * AI declaration:
- * Jere used the help of AI (ChatGPT) in the file Analysis Test which is NOT part of the end product.
+ * Jere used the help of AI (ChatGPT) while testing to write a bunch of println lines. No actual code in the end product
+ * is produced by AI.
  */
 
 import scala.io.StdIn
