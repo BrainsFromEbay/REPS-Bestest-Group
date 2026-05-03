@@ -11,6 +11,16 @@ object Menu {
     case "Broken"      => Some(Condition.Broken)
     case _             => None
   }
+  
+  def viewCapacity(): Unit = {
+    val states = Simulator.loadState()
+    
+    println("Power plant source capacities:")
+    
+    states.foreach { s =>
+      println(s"${s.id} (${s.sourceType}) max capacity: ${Simulator.capacity(s.sourceType)} kWh")
+    }
+  }
 
   // Returns the source ID if it exists, otherwise None
   def validateId(id: String): Option[String] = {
@@ -27,8 +37,61 @@ object Menu {
 
     if (readings.isEmpty)
       println("No readings found.")
-    else
-      readings.foreach(println)
+    else {
+      println("View data:")
+      println("1. View all")
+      println("2. Sort by output")
+      println("3. Sort by timestamp")
+      println("4. Sort by source ID")
+      println("5. Search by source ID")
+      println("6. Search by source type")
+      println("7. Search by condition")
+      print("> ")
+
+      val result = StdIn.readLine() match {
+        case "1" => readings
+
+        case "2" => Sort.byOutput(readings)
+
+        case "3" => Sort.byTimestamp(readings)
+
+        case "4" => Sort.bySource(readings)
+
+        case "5" =>
+          print("Enter source ID (SL01, WT01, HP01): ")
+          val id = StdIn.readLine()
+          Search.bySourceId(readings, id)
+
+        case "6" =>
+          print("Enter source type (Solar, Wind, Hydro): ")
+          StdIn.readLine() match {
+            case "Solar" => Search.bySourceType(readings, SourceType.Solar)
+            case "Wind" => Search.bySourceType(readings, SourceType.Wind)
+            case "Hydro" => Search.bySourceType(readings, SourceType.Hydro)
+            case _ =>
+              println("Invalid source type. Check out the examples.")
+              List.empty
+          }
+
+        case "7" =>
+          print("Enter condition (Operational/Degraded/Broken): ")
+          parseCondition(StdIn.readLine()) match {
+            case Some(condition) => Search.byCondition(readings, condition)
+            case None =>
+              println("Invalid condition.")
+              List.empty
+          }
+
+        case _ =>
+          println("Invalid input.")
+          List.empty
+      }
+
+      if result.isEmpty then
+        println("No matching readings found.")
+      else
+        result.foreach(println)
+    }
   }
 
   def analyzeData(): Unit = {

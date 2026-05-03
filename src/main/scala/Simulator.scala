@@ -12,6 +12,12 @@ object Simulator {
     "SL01,Solar,Operational,0.5\n" +
       "WT01,Wind,Operational,0.5\n" +
       "HP01,Hydro,Operational,0.5"
+      
+  def capacity(sourceType: SourceType): Double = sourceType match {
+    case SourceType.Solar => 100.0
+    case SourceType.Wind => 80.0
+    case SourceType.Hydro => 120.0
+  }
 
   private def parseSourceType(s: String): SourceType = s match {
     case "Solar" => SourceType.Solar
@@ -49,11 +55,7 @@ object Simulator {
 
   def computeOutput(s: SourceState, hour: Int): Double = {
     // base capacity
-    val capacity = s.sourceType match {
-      case SourceType.Solar => 100.0
-      case SourceType.Wind  => 80.0
-      case SourceType.Hydro => 120.0
-    }
+    val maxCapacity = capacity(s.sourceType)
 
     val controlEfficiency = s.sourceType match {
       case SourceType.Solar =>
@@ -76,7 +78,7 @@ object Simulator {
     // random variance
     val variance = 0.95 + Random.between(0.0, 0.10)
 
-    capacity * controlEfficiency * conditionFactor * variance
+    maxCapacity * controlEfficiency * conditionFactor * variance
   }
 
   def stateToReading(s: SourceState, timestamp: LocalDateTime): Reading = {

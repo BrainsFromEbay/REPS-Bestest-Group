@@ -1,11 +1,5 @@
 object Alerts {
   case class Alert(sourceId: String, severity: String, message: String)
-  
-  private def capacity(t: SourceType): Double = t match {
-    case SourceType.Solar => 100.0
-    case SourceType.Wind  => 80.0
-    case SourceType.Hydro => 120.0
-  }
 
   // Threshold for low output alert
   private val LowOutputRatio = 0.3
@@ -32,7 +26,7 @@ object Alerts {
       .filter(r =>
         r.condition != Condition.Broken &&
         r.sourceType != SourceType.Solar &&
-        r.output < capacity(r.sourceType) * LowOutputRatio
+        r.output < Simulator.capacity(r.sourceType) * LowOutputRatio
       )
       .map(r => Alert(r.sourceId, "Moderate", f"Low output: ${r.output}%.2f kWh"))
 

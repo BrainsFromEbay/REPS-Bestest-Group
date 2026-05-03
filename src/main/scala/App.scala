@@ -31,6 +31,7 @@ def menuLoop(): Unit = {
   println("4. Show alerts")
   println("5. Start recording")
   println("6. Stop recording")
+  println("7. View capacity")
   println("0. Quit")
   print("> ")
   val choice = StdIn.readLine()
@@ -55,6 +56,9 @@ def menuLoop(): Unit = {
     case "6" =>
       IO.stopRecording()
       println("Recording stopped.")
+      menuLoop()
+    case "7" =>
+      Menu.viewCapacity()
       menuLoop()
     case "0" => println("Exit.") // exits
     case _   => println("Unknown command"); menuLoop()
