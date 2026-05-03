@@ -63,7 +63,7 @@ object IO {
     if (!file.exists()) List.empty
     else {
       val src = Source.fromFile(file)
-      val lines = src.getLines().drop(1).toList
+      val lines = src.getLines().drop(1).filter(_.trim.nonEmpty).toList
       src.close()
 
       lines.map { line =>

@@ -1,3 +1,15 @@
+/**
+ * CT60A9602 Functional programming project
+ *
+ * Bestest group:
+ * Jere Villman
+ * Ruslan Berenov
+ * Modina Priya
+ *
+ * AI declaration:
+ * Jere used the help of AI (ChatGPT) in the file Analysis Test which is NOT part of the end product.
+ */
+
 import scala.io.StdIn
 
 // App entry point

@@ -1,3 +1,4 @@
+import java.time.{LocalDate, LocalDateTime}
 import scala.io.StdIn
 import scala.util.Try
 // auxiliary menus here
@@ -33,11 +34,70 @@ object Menu {
   def analyzeData(): Unit = {
     val readings = IO.load()
 
-    println("Mean: " + Analysis.mean(readings))
-    println("Median: " + Analysis.median(readings))
-    println("Mode: " + Analysis.mode(readings))
-    println("Range: " + Analysis.range(readings))
-    println("Midrange: " + Analysis.midrange(readings))
+    println("Analyze:")
+    println("1. All data")
+    println("2. Hourly")
+    println("3. Daily")
+    println("4. Weekly")
+    println("5. Monthly")
+    print("> ")
+
+    val selected = StdIn.readLine() match {
+      case "1" => readings
+      case "2" =>
+        print("Enter date-time, e.g. 2026-01-30T14:00: ")
+        Try(LocalDateTime.parse(StdIn.readLine())).toOption
+          .map(dt => Filter.hourly(readings, dt))
+          .getOrElse {
+            println("Invalid date-time format.")
+            List.empty
+          }
+
+      case "3" =>
+        print("Enter date, e.g. 2026-01-30: ")
+        Try(LocalDate.parse(StdIn.readLine())).toOption
+          .map(d => Filter.daily(readings, d))
+          .getOrElse {
+            println("Invalid date format.")
+            List.empty
+          }
+
+      case "4" =>
+        print("Enter week start date e.g. 2026-05-04: ")
+        Try(LocalDate.parse(StdIn.readLine())).toOption
+          .map(d => Filter.weekly(readings, d))
+          .getOrElse {
+            println("Invalid date format.")
+            List.empty
+          }
+
+      case "5" =>
+        print("Enter year: ")
+        val year = Try(StdIn.readLine().toInt).toOption
+        print("Enter month: ")
+        val month = Try(StdIn.readLine().toInt).toOption
+
+        (year, month) match {
+          case (Some(y), Some(m)) => Filter.monthly(readings, y, m)
+          case _ =>
+            println("Invalid year or month.")
+            List.empty
+        }
+
+      case _ =>
+        println("Invalid input.")
+        List.empty
+
+    }
+
+    if selected.isEmpty then println("No data available for this selection.")
+    else {
+      println("Mean: " + Analysis.mean(selected))
+      println("Median: " + Analysis.median(selected))
+      println("Mode: " + Analysis.mode(selected))
+      println("Range: " + Analysis.range(selected))
+      println("Midrange: " + Analysis.midrange(selected))
+    }
   }
 
   def showAlerts(): Unit = {
